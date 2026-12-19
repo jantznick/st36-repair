@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ST3620 Workbench Guide</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="btn btn-ghost menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"></button>
+  <a class="brand" href="#overview">
+    <span class="brand-logo" aria-hidden="true"></span>
+    <span class="brand-text"><b>ST3620</b><span>Workbench Guide</span></span>
+  </a>
+
+  <div class="topbar-right">
+    <div class="overall" title="Steps completed across the whole service">
+      <div class="overall-label"><span>Overall progress</span><b id="progressText">0 of 0 steps</b></div>
+      <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
+    </div>
+    <button class="btn btn-secondary" id="trayBtn" aria-controls="tray" aria-expanded="false">
+      <span data-icon="tray"></span><span class="btn-label">Parts tray</span><span class="count" id="trayCount">0</span>
+    </button>
+    <div class="popover-wrap">
+      <button class="btn btn-secondary" id="displayBtn" aria-haspopup="true" aria-expanded="false">
+        <span data-icon="settings"></span><span class="btn-label">Settings</span>
+      </button>
+      <div class="popover" id="displayMenu" hidden>
+        <div class="pop-row">
+          <span class="pop-label">Theme</span>
+          <div class="seg" role="group" aria-label="Theme">
+            <button data-theme="dark">Dark</button><button data-theme="light">Light</button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">Text size</span>
+          <div class="seg" role="group" aria-label="Text size">
+            <button data-size="normal">Normal</button><button data-size="big">Large</button>
+          </div>
+        </div>
+        <div class="pop-divider"></div>
+        <div class="pop-label">Keyboard shortcuts</div>
+        <ul class="shortcuts">
+          <li><span><kbd>←</kbd> <kbd>→</kbd></span>Previous / next step</li>
+          <li><span><kbd>D</kbd></span>Mark step complete</li>
+          <li><span><kbd>T</kbd></span>Open parts tray</li>
+          <li><span><kbd>Esc</kbd></span>Close panels</li>
+        </ul>
+        <div class="pop-divider"></div>
+        <button class="btn btn-danger btn-block" id="resetBtn">Reset all progress…</button>
+        <p class="pop-help">Progress, notes and photos are stored only in this browser.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<nav class="sidebar" id="sidebar" aria-label="Guide navigation"></nav>
+
+<main id="main" tabindex="-1"></main>
+
+<aside class="drawer" id="tray" aria-label="Parts tray" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2>Parts tray</h2>
+      <p>Parts currently out of the movement</p>
+    </div>
+    <button class="btn btn-ghost icon-only" id="trayClose" aria-label="Close parts tray"><span data-icon="x"></span></button>
+  </div>
+  <div class="drawer-body" id="trayBody"></div>
+</aside>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-top">
+    <span class="lb-counter" id="lbCounter"></span>
+    <span class="lb-hint">Scroll or click to zoom · drag to pan</span>
+    <button class="btn btn-lb" id="lbClose"><span data-icon="x"></span>Close</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <button class="lb-nav prev" id="lbPrev" aria-label="Previous image"><span data-icon="left"></span></button>
+  <button class="lb-nav next" id="lbNext" aria-label="Next image"><span data-icon="right"></span></button>
+  <div class="lb-caption" id="lbCaption"></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="btn btn-ghost icon-only modal-close" id="modalClose" aria-label="Close"><span data-icon="x"></span></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
