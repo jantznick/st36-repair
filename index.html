@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ST3620 Workbench Guide</title>
+<title>Watch Workbench Guide</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="topbar">
   <button class="btn btn-ghost menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"></button>
-  <a class="brand" href="#overview">
-    <span class="brand-logo" aria-hidden="true"></span>
-    <span class="brand-text"><b>ST3620</b><span>Workbench Guide</span></span>
-  </a>
+  <div class="brand">
+    <a class="brand-logo" href="#overview" aria-label="Start here"></a>
+    <div class="popover-wrap">
+      <button class="btn btn-secondary watch-btn" id="watchBtn" aria-haspopup="true" aria-expanded="false" aria-controls="watchMenu">
+        <span class="watch-btn-text"><small>Select watch</small><b id="watchName"></b></span><span data-icon="down"></span>
+      </button>
+      <div class="popover watch-menu" id="watchMenu" hidden></div>
+    </div>
+  </div>
 
   <div class="topbar-right">
     <div class="overall" title="Steps completed across the whole service">
@@ -92,6 +97,10 @@
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/nh35-36.js"></script>
+<script src="js/generic.js"></script>
+<script src="js/faults.js"></script>
+<script src="js/movements.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

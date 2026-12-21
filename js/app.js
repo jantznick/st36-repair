@@ -1,4 +1,4 @@
-/* ST3620 Workbench Guide — app logic
+/* Watch Workbench Guide — app logic
  * Plain JS, no dependencies, works offline from file://
  */
 (function () {
@@ -7,6 +7,13 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ================= Selected watch ================= */
+  const WATCH_KEY = "st3620-guide-watch";
+  let watchId = null;
+  try { watchId = localStorage.getItem(WATCH_KEY); } catch (e) {}
+  const WATCH = MOVEMENTS.find((m) => m.id === watchId) || MOVEMENTS[0];
+  const { PARTS, STEPS, LUBE, SPECS, SCREWS, TERMS } = WATCH;
 
   /* ================= Icons ================= */
   const ICONS = {
@@ -44,6 +51,7 @@
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>'
   };
   const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -59,15 +67,27 @@
   };
 
   /* ================= State ================= */
+  // The first key holds the shared settings and the ST3620's progress. Every other watch keeps its progress under its own key.
   const KEY = "st3620-guide-v1";
+  const progressKey = (id) => id === "st36" ? KEY : `st3620-guide-${id}`;
+  const readStore = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+  const progressOf = ({ done = {}, checks = {}, notes = {} }) => ({ done, checks, notes });
   const freshState = () => ({ done: {}, checks: {}, notes: {}, kit: {}, theme: "dark", big: false });
-  let state;
-  try { state = Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch (e) { state = freshState(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  let state = Object.assign(freshState(), readStore(KEY), progressOf(readStore(progressKey(WATCH.id))));
+  const save = () => {
+    try {
+      const { kit, theme, big } = state;
+      localStorage.setItem(KEY, JSON.stringify(Object.assign(readStore(KEY), { kit, theme, big })));
+      const k = progressKey(WATCH.id);
+      localStorage.setItem(k, JSON.stringify(Object.assign(readStore(k), progressOf(state))));
+    } catch (e) {}
+  };
   const openPhases = new Set();
 
   /* ================= Photos (IndexedDB) ================= */
+  // ST3620 photos are stored under the plain step id. Other watches add a prefix.
+  const PHOTO_PREFIX = WATCH.id === "st36" ? "" : WATCH.id + ":";
+  const ownPhoto = (step) => PHOTO_PREFIX ? step.startsWith(PHOTO_PREFIX) : !step.includes(":");
   const DB = {
     db: null,
     open() {
@@ -85,7 +105,7 @@
         const db = await this.open();
         return await new Promise((res) => {
           const out = [];
-          const req = db.transaction("photos").objectStore("photos").index("step").openCursor(IDBKeyRange.only(step));
+          const req = db.transaction("photos").objectStore("photos").index("step").openCursor(IDBKeyRange.only(PHOTO_PREFIX + step));
           req.onsuccess = () => { const c = req.result; if (c) { out.push(c.value); c.continue(); } else res(out); };
           req.onerror = () => res([]);
         });
@@ -93,14 +113,14 @@
     },
     async add(step, blob) {
       const db = await this.open();
-      return new Promise((res, rej) => { const t = db.transaction("photos", "readwrite"); t.objectStore("photos").add({ step, blob, ts: Date.now() }); t.oncomplete = res; t.onerror = () => rej(t.error); });
+      return new Promise((res, rej) => { const t = db.transaction("photos", "readwrite"); t.objectStore("photos").add({ step: PHOTO_PREFIX + step, blob, ts: Date.now() }); t.oncomplete = res; t.onerror = () => rej(t.error); });
     },
     async del(id) {
       const db = await this.open();
       return new Promise((res) => { const t = db.transaction("photos", "readwrite"); t.objectStore("photos").delete(id); t.oncomplete = res; });
     },
     async clear() {
-      try { const db = await this.open(); return new Promise((res) => { const t = db.transaction("photos", "readwrite"); t.objectStore("photos").clear(); t.oncomplete = res; }); } catch (e) {}
+      try { const db = await this.open(); return new Promise((res) => { const t = db.transaction("photos", "readwrite"); const req = t.objectStore("photos").openCursor(); req.onsuccess = () => { const c = req.result; if (!c) return; if (ownPhoto(c.value.step)) c.delete(); c.continue(); }; t.oncomplete = res; }); } catch (e) {}
     }
   };
   let objectUrls = [];
@@ -288,6 +308,7 @@
       </div>
       <div><div class="nav-group-title">Service steps</div>${phases}</div>
       <div><div class="nav-group-title">Reference</div>
+        ${link("faults", "search", "Fault finding")}
         ${link("supplies", "toolbox", "Tools & supplies")}
         ${link("terms", "terms", "Watch terms")}
         ${link("parts", "parts", "Parts glossary")}
@@ -349,7 +370,7 @@
     }).join("");
     const core = TERMS.filter((t) => t.core);
     const howto = [
-      ["list", "Follow the steps", "The left menu runs from Preparation to Regulation. Each step shows photos, what to do, what to watch out for, and why it matters."],
+      ["list", "Follow the steps", "The left menu runs from Preparation to Regulation. Each step shows pictures, what to do, what to watch out for, and why it matters."],
       ["check", "Tick off the checklist", "Click each action as you finish it. When every box is ticked, the step is marked complete automatically."],
       ["tray", "Keep an eye on the tray", "The <b>Parts tray</b> button at the top right lists every part currently out of the movement."],
       ["info", "Look up any term", "Words with a small <span class='term-i' style='cursor:default'>i</span> have a quick definition. Click it any time you're unsure."]
@@ -357,17 +378,17 @@
     return `<div class="page">
       <section class="hero">
         <div class="hero-text">
-          <div class="eyebrow">${icon("logo")} Hand-wound · 17 jewels · 18,000 vph</div>
-          <h1>Seagull ST3620</h1>
-          <p class="lede">A Chinese-made movement that is a part-for-part copy of the Swiss ETA/Unitas 6498, dressed up in the style of IWC's 98000-series. Big, sturdy and forgiving, it's the classic movement to learn watchmaking on.</p>
-          <p class="lede" style="font-size:1rem">This guide takes you from a running watch to a pile of clean parts and back again, explaining what every part does along the way.</p>
+          <div class="eyebrow">${icon("logo")} ${esc(WATCH.hero.eyebrow)}</div>
+          <h1>${esc(WATCH.fullName)}</h1>
+          <p class="lede">${esc(WATCH.hero.ledes[0])}</p>
+          <p class="lede" style="font-size:1rem">${esc(WATCH.hero.ledes[1])}</p>
           <div class="hero-actions">
             ${next ? `<a class="btn btn-primary btn-lg" href="#step/${next.id}">${started ? "Continue" : "Start"}: ${esc(next.title)} ${icon("arrowR")}</a>`
                    : `<span class="btn btn-success btn-lg">${icon("check")} All steps complete</span>`}
             <a class="btn btn-secondary btn-lg" href="#how">${icon("flow")} How a watch works</a>
           </div>
         </div>
-        <div class="hero-img" data-zoom="imgs/st3620.jpg" data-cap="The Seagull ST3620, back of the movement"><img src="imgs/st3620.jpg" alt="Seagull ST3620 movement"></div>
+        <div class="hero-img" data-zoom="${WATCH.hero.img}" data-cap="${esc(WATCH.hero.alt)}"><img src="${WATCH.hero.img}" alt="${esc(WATCH.hero.alt)}"></div>
       </section>
 
       <section class="section">
@@ -386,11 +407,9 @@
       </section>
 
       <section class="section">
-        <div class="section-head"><h2>The family tree</h2></div>
+        <div class="section-head"><h2>${esc(WATCH.family.title)}</h2></div>
         <div class="grid grid-3">
-          ${figure("imgs/eta6498.png", "ETA Unitas 6498", "The Swiss original, in its plain finish.", false)}
-          ${figure("imgs/st3620.jpg", "Seagull ST3620", "The same mechanics, with chevron decoration.", true)}
-          ${figure("imgs/iwcreg.jpg", "IWC 98000-series", "IWC's development of the 6498, and the look the ST3620 copies.", false)}
+          ${WATCH.family.figures.map((f) => figure(...f)).join("")}
         </div>
       </section>
 
@@ -399,7 +418,7 @@
   };
 
   const figure = (src, title, cap, photo) => `<figure class="card figure"><div class="img ${photo ? "photo" : ""}" data-zoom="${src}" data-cap="${esc(title)}"><img src="${src}" alt="${esc(title)}"></div><figcaption><b>${esc(title)}</b><span>${esc(cap)}</span></figcaption></figure>`;
-  const termCard = (t) => `<div class="term-card no-terms"><h3>${esc(t.label)}</h3><p>${esc(t.def)}</p>${t.part ? `<button class="see" data-part="${t.part}">Part details →</button>` : ""}</div>`;
+  const termCard = (t) => `<div class="term-card no-terms"><h3>${esc(t.label)}</h3><p>${esc(t.def)}</p>${t.part && PARTS[t.part] ? `<button class="see" data-part="${t.part}">Part details →</button>` : ""}</div>`;
 
   views.how = () => {
     const node = (id) => `<button class="flow-node" data-flow="${id}"><b>${esc(PARTS[id].name.replace(/\s*\(.*\)/, ""))}</b><small>${esc(PARTS[id].group)}</small></button>`;
@@ -414,10 +433,7 @@
       <section class="card">
         <div class="card-head"><div class="card-icon accent">${icon("flow")}</div><h3>Follow the power</h3><span class="card-sub">Click any part to learn what it does</span></div>
         <div class="flow">
-          ${row("1 · Winding", ["stem", "windingpinion", "crownwheel", "ratchet"])}
-          ${row("2 · Power & gear train", ["barrel", "centerwheel", "thirdwheel", "fourthwheel", "escapewheel"])}
-          ${row("3 · Escapement & timekeeping", ["escapewheel", "palletfork", "balance", "hairspring"])}
-          ${row("4 · Motion works (drives the hands, from the center wheel)", ["centerwheel", "cannonpinion", "minutewheel", "hourwheel"])}
+          ${WATCH.flowRows.map(([label, ids]) => row(label, ids)).join("")}
         </div>
         <div class="flow-detail" id="flowDetail"><span class="empty-hint">${icon("info")} Select a part above to see its role here.</span></div>
       </section>
@@ -425,13 +441,10 @@
         <section class="card">
           <div class="card-head"><div class="card-icon">${icon("gear")}</div><h3>Speeds in plain terms</h3></div>
           <ul class="bullets prose">
-            <li><b>Center wheel:</b> 1 turn per hour. It carries the minute hand.</li>
-            <li><b>Fourth wheel:</b> 1 turn per minute. It carries the small seconds hand.</li>
-            <li><b>Hour wheel:</b> 1 turn per 12 hours, geared down 12:1 through the minute wheel.</li>
-            <li><b>Balance:</b> 18,000 vph, which means 5 ticks every second.</li>
+            ${WATCH.speeds.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}
           </ul>
         </section>
-        ${figure("imgs/cannon-hour-minute.jpg", "Motion works, cross-section", "The cannon pinion grips the center shaft by friction only, so setting the hands doesn't drag the gear train around.", false)}
+        ${figure(...WATCH.flowFig)}
       </div>
     </div>`;
   };
@@ -443,9 +456,10 @@
       <p class="lede">The heart of the watch: it turns the mainspring's steady push into separate, evenly spaced ticks.</p>
     </header>
     <div class="grid grid-2">
-      ${figure("imgs/escapeanimation1.gif", "Swiss lever escapement", "Watch the arrows: blue = unlocking, green = impulse, red = locking.", false)}
+      <div style="display:flex;flex-direction:column;gap:24px">${figure("imgs/escapeanimation1.gif", "Swiss lever escapement", "Watch the arrows: blue = unlocking, green = impulse, red = locking.", false)}
+      ${figure(D.escape.src, "The parts, labeled", "The same parts, drawn still so you can find each one.", false)}</div>
       <section class="card"><div class="card-head"><div class="card-icon accent">${icon("bulb")}</div><h3>What's happening</h3></div>
-        <div class="prose">${STEPS.find((s) => s.id === "d3").learn}</div></section>
+        <div class="prose">${WATCH.escapementLearn}</div></section>
     </div>
     <section class="section">
       <div class="section-head"><h2>The parts involved</h2></div>
@@ -498,8 +512,42 @@
     </header>
     <section class="card table-wrap"><table class="tbl"><thead><tr><th>Where</th><th>Type</th><th>Typical product</th></tr></thead>
       <tbody>${LUBE.map((r) => `<tr><td style="color:var(--text)">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></section>
-    <div class="callout info"><b>About products</b>These are common choices, listed as a guide. Any equivalent watch-grade lubricant works. Never use household oils: they gum up and spread.</div>
+    <div class="callout info"><b>About products</b>${esc(WATCH.lubeNote)} Never use household oils: they gum up and spread.</div>
   </div>`;
+
+  views.faults = () => {
+    const list = (items) => `<ul class="bullets prose">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    return `<div class="page">
+      <header class="page-head">
+        <div class="eyebrow">${icon("search")} Reference</div>
+        <h1>Fault finding</h1>
+        <p class="lede">Start with what the watch does, then check the likely causes in order. This works for most mechanical watches, whichever one you've selected.</p>
+      </header>
+      <div class="grid grid-2">
+        ${figure(D.fault.src, "Find where the power stops", "Test from the mainspring to the hands. The first test that fails shows where to look.", false)}
+        ${figure(D.traces.src, "Timegrapher traces", "What the dots tell you before you open the watch.", false)}
+        ${figure(D.hair.src, "Hairsprings", "Look here first if it runs very fast or won't swing.", false)}
+        ${figure(D.pivots.src, "Pivots", "Check both ends of every wheel, and the balance.", false)}
+      </div>
+      <section class="section">
+        <div class="section-head"><h2>What is it doing?</h2></div>
+        <div class="search-wrap">${icon("search")}<input class="search" id="search" placeholder="Search symptoms, e.g. stops, fast, crown" autocomplete="off"></div>
+        <div id="list" style="display:flex;flex-direction:column;gap:24px">${FAULTS.map((f) => `<section class="card fault" data-text="${esc([f.title, f.note || "", ...f.causes.flat()].join(" ").toLowerCase())}">
+          <div class="card-head"><h3>${esc(f.title)}</h3></div>
+          ${f.note ? `<p class="kit-note">${esc(f.note)}</p>` : ""}
+          <div class="fault-list">${f.causes.map(([cause, check, fix]) => `<div class="fault-row"><b>${esc(cause)}</b><div><span class="fault-label">Check</span>${esc(check)}</div><div><span class="fault-label">Usual fix</span>${esc(fix)}</div></div>`).join("")}</div></section>`).join("")}</div>
+        <div class="no-results" id="noResults" hidden>No symptoms match that search.</div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>Buying a broken watch</h2></div>
+        <div class="grid grid-2">
+          <section class="card"><div class="card-head"><div class="card-icon good">${icon("check")}</div><h3>Good signs</h3></div>${list(BUYING.good)}</section>
+          <section class="card"><div class="card-head"><div class="card-icon warn">${icon("alert")}</div><h3>Best avoided at first</h3></div>${list(BUYING.avoid)}</section>
+        </div>
+        <div class="callout warn"><b>Old glowing dials</b><span>Glowing paint from before about 1970 may contain radium. Don't scrape, sand or brush it, and don't breathe in any dust. Avoid watches where the paint is flaking.</span></div>
+      </section>
+    </div>`;
+  };
 
   const money = (n) => "$" + n.toFixed(2);
   views.supplies = () => {
@@ -520,12 +568,12 @@
       <header class="page-head">
         <div class="eyebrow">${icon("toolbox")} Reference</div>
         <h1>Tools &amp; supplies</h1>
-        <p class="lede">A lean kit for cleaning and oiling your first movement. It assumes you already have screwdrivers, tweezers, a movement holder and an ultrasonic cleaner.</p>
+        <p class="lede">A lean kit for cleaning and oiling your first movement. It covers every watch in this guide, and assumes you already have screwdrivers, tweezers, a movement holder and an ultrasonic cleaner.</p>
       </header>
       <section class="section">
         <div class="section-head"><h2>Starter kit</h2><p id="kitCount"></p></div>
         <div class="grid grid-2">${KIT.map(kitCard).join("")}</div>
-        <p class="card-sub">Priced items come to about <b>${money(total)}</b> in total, before shipping and tax. Prices on this page were checked in December 2026.</p>
+        <p class="card-sub">The kit costs <b>${money(total)}</b> before shipping and tax. Prices on this page were checked in December 2026.</p>
       </section>
       <section class="section">
         <div class="section-head"><h2>Magnification for both eyes</h2></div>
@@ -568,9 +616,15 @@
     </header>
     <div class="grid grid-2">
       <section class="card table-wrap"><table class="tbl"><tbody>${SPECS.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></section>
-      ${figure("imgs/st3620.jpg", "Seagull ST3620", "Back of the movement: ratchet wheel, crown wheel, and the balance cock with its SLOW/FAST regulator.", true)}
+      ${figure(...WATCH.specsFig)}
     </div>
-    <p class="footer-note">Values are typical for the 6498 family and approximate for Seagull variants.</p>
+    ${SCREWS ? `<section class="section">
+      <div class="section-head"><h2>Which screw goes where</h2></div>
+      <section class="card table-wrap"><table class="tbl"><thead><tr><th>Holds</th><th>How many</th><th>Type</th></tr></thead>
+        <tbody>${SCREWS.map((r) => `<tr><td style="color:var(--text)">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></section>
+      <p class="card-sub">Screws of the same type are interchangeable. The rotor's screw stays in its bearing.</p>
+    </section>` : ""}
+    <p class="footer-note">${esc(WATCH.specsNote)}</p>
   </div>`;
 
   views.step = (id) => {
@@ -739,7 +793,7 @@
         <div class="viewer-caption">${esc(g.caption)}</div>
         <div class="viewer-foot">
           <div class="viewer-foot-head">
-            <span>${gallery.length} photo${many ? "s" : ""}</span>
+            <span>${gallery.length} picture${many ? "s" : ""}</span>
             <div style="display:flex;gap:8px">
               ${g.mine ? `<button class="btn btn-ghost btn-sm" id="delPhoto">${icon("trash", "sm")} Delete this photo</button>` : ""}
               <label class="btn btn-secondary btn-sm" for="photoInput">${icon("plus", "sm")} Add your photo</label>${input}
@@ -797,7 +851,7 @@
     window.scrollTo(0, 0);
     if (view === "step") wireStep(arg);
     if (view === "supplies") wireSupplies();
-    if (view === "parts" || view === "terms") {
+    if (view === "parts" || view === "terms" || view === "faults") {
       $("#search").addEventListener("input", (e) => {
         const q = e.target.value.trim().toLowerCase();
         let any = false;
@@ -897,7 +951,45 @@
     syncScrim();
   }
   function closeSidebar() { $("#sidebar").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); syncScrim(); }
-  function closeSettings() { $("#displayMenu").hidden = true; $("#displayBtn").setAttribute("aria-expanded", "false"); }
+  function closeSettings() {
+    [["#displayMenu", "#displayBtn"], ["#watchMenu", "#watchBtn"]].forEach(([m, b]) => { $(m).hidden = true; $(b).setAttribute("aria-expanded", "false"); });
+  }
+
+  /* Watch picker. Reloading on a switch rebuilds every page from the new watch's data. */
+  document.title = `${WATCH.name} Workbench Guide`;
+  $("#watchName").textContent = WATCH.name;
+  function renderWatchMenu() {
+    $("#watchMenu").innerHTML = `<div class="pop-label">Select a watch</div>` + MOVEMENTS.map((m) => {
+      const done = m === WATCH ? state.done : progressOf(readStore(progressKey(m.id))).done;
+      const n = m.STEPS.filter((s) => done[s.id]).length;
+      return `<button class="watch-opt ${m === WATCH ? "on" : ""}" data-watch="${m.id}" ${m === WATCH ? 'aria-current="true"' : ""}>
+        <span class="watch-opt-text"><b>${esc(m.fullName)}</b><span>${esc(m.tagline)}</span><span>${n} of ${m.STEPS.length} steps done</span></span>${m === WATCH ? icon("check") : ""}</button>`;
+    }).join("") + `<p class="pop-help">Each watch keeps its own progress, notes and photos.</p>`;
+  }
+  $("#watchBtn").onclick = (e) => {
+    e.stopPropagation();
+    const open = $("#watchMenu").hidden;
+    closeSettings(); hideTermPop();
+    if (!open) return;
+    renderWatchMenu();
+    $("#watchMenu").hidden = false;
+    $("#watchBtn").setAttribute("aria-expanded", "true");
+  };
+  $("#watchMenu").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-watch]"); if (!b) return;
+    if (b.dataset.watch === WATCH.id) return closeSettings();
+    const notes = $("#notes"), [view, arg] = currentRoute();
+    if (notes && view === "step") { state.notes[arg] = notes.value; save(); }
+    try { localStorage.setItem(WATCH_KEY, b.dataset.watch); }
+    catch (err) {
+      closeSettings();
+      dialog({ title: "Couldn't switch watches", message: "This browser isn't allowing the guide to save its settings. Try opening it in Chrome or Firefox.", tone: "danger", iconName: "alert" });
+      return;
+    }
+    if (view === "step") history.replaceState(null, "", "#overview");
+    location.reload();
+  });
 
   $("#menuBtn").innerHTML = `${icon("menu")}<span class="btn-label">Menu</span>`;
   $(".brand-logo").innerHTML = icon("logo");
@@ -914,8 +1006,10 @@
   };
   $("#displayBtn").onclick = (e) => {
     e.stopPropagation();
-    const m = $("#displayMenu"); m.hidden = !m.hidden;
-    $("#displayBtn").setAttribute("aria-expanded", !m.hidden);
+    const open = $("#displayMenu").hidden;
+    closeSettings();
+    $("#displayMenu").hidden = !open;
+    $("#displayBtn").setAttribute("aria-expanded", open);
   };
   $("#displayMenu").addEventListener("click", (e) => e.stopPropagation());
 
@@ -931,9 +1025,9 @@
   $("#resetBtn").onclick = async () => {
     closeSettings();
     const ok = await confirmDialog({
-      title: "Reset all progress?",
-      message: "This clears every completed step, checklist tick, note and photo you've added. Your theme, text size and supplies list are kept. This can't be undone.",
-      confirmLabel: "Reset everything"
+      title: `Reset ${WATCH.name} progress?`,
+      message: "This clears every completed step, checklist tick, note and photo for this watch. Your other watches, theme, text size and supplies list are kept. This can't be undone.",
+      confirmLabel: "Reset this watch"
     });
     if (!ok) return;
     state = Object.assign(freshState(), { kit: state.kit, theme: state.theme, big: state.big });

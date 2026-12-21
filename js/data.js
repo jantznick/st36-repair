@@ -1,4 +1,4 @@
-/* ST3620 Workbench Guide — content */
+/* ST3620 content, plus the terms and supplies shared by every watch */
 
 const PHASES = [
   { id: "prep",  name: "Preparation",   icon: "🧰" },
@@ -260,7 +260,7 @@ const STEPS = [
     id: "c1", phase: "clean",
     title: "Clean the parts",
     summary: "Remove all the old oil and dirt before anything goes back together.",
-    tools: ["Ultrasonic cleaner", "Water-based watch cleaner", "Distilled water", "99% isopropyl alcohol", "Naphtha", "Lidded glass jars", "Fine mesh strainer", "Pegwood", "Air blower"],
+    tools: ["Ultrasonic cleaner", "Plain dish soap", "Distilled water", "99% isopropyl alcohol", "Naphtha", "Lidded glass jars", "Fine mesh strainer", "Pegwood", "Air blower"],
     cautions: [
       "Naphtha and alcohol are flammable. Never put either one in the ultrasonic. Use them in small lidded jars, with good ventilation and no flames or sparks nearby.",
       "Keep the balance and pallet fork out of the ultrasonic and out of alcohol. Alcohol attacks the shellac that holds their jewels.",
@@ -268,8 +268,8 @@ const STEPS = [
     ],
     actions: [
       "Push sharpened pegwood through the jewel holes in the plate and bridges until it comes out clean.",
-      "Run the plate, bridges, wheels and screws in the ultrasonic with diluted water-based cleaner. Follow the label for strength, and keep small parts in a fine mesh strainer.",
-      "Rinse those parts in distilled water, then in 99% isopropyl alcohol.",
+      "Run the plate, bridges, wheels and screws in the ultrasonic, in distilled water with a few drops of dish soap. Keep small parts in a fine mesh strainer.",
+      "Rinse those parts well in fresh distilled water until no soap is left, then in 99% isopropyl alcohol.",
       "Dry them immediately with the blower, then leave them under a cover until the last of the alcohol has evaporated.",
       "Swish the pallet fork gently by hand in a small jar of naphtha, then let it air dry.",
       "Do the same with the balance, still attached to its cock. Make sure the hairspring coils don't stick together.",
@@ -542,16 +542,9 @@ const KIT = [
     ["8200", "Mainspring grease, for when you open the barrel."],
     ["8217", "Braking grease for the barrel wall of automatics such as the NH35. Don't use it on the hand-wound ST36."]
   ], tip: "With one oiler, clean the tip in Rodico each time you switch oils. The oils are repackaged from larger bottles, so label each vial and note the date." },
-  { title: "Cleaning", shop: "Jules Borel", items: [
-    { id: "sonic", name: "Jules Sonic concentrate, 1 quart", price: 15.5, why: "Water-based cleaner that goes in the ultrasonic." },
-    { id: "cots", name: "Finger cots, medium, 144 (7966-18)", price: 7.75, why: "Keep skin oil off clean parts. Check the size, and choose nitrile if you have a latex allergy." }
-  ] },
-  { title: "Seeing and sorting", shop: "Jules Borel", items: [
-    { id: "loupe1", name: "Plastic loupe, 1 in working distance (EL902-1/2)", price: 2.83, why: "About 10×, for checking oil and pivots." },
-    { id: "loupe2", name: "Plastic loupe, 2 in working distance (EL902)", price: 3, why: "For general work. It is labeled 10×, but a 2 in distance usually means about 5×." },
-    { id: "trays", name: "Covered 6-section trays, 2 (CV270)", price: 8.76, why: "Keep parts sorted and free of dust." }
-  ] },
   { title: "Buy locally", items: [
+    { id: "soap", name: "Plain dish soap", why: "A few drops in distilled water make a cheap ultrasonic cleaner. Choose one without added moisturizer, and rinse it off completely." },
+    { id: "gloves", name: "Powder-free nitrile gloves", why: "Keep skin oil off clean parts. Drugstore finger cots also work." },
     { id: "ipa", name: "99% isopropyl alcohol", why: "Final rinse for metal parts. Weaker alcohol contains water, which can cause rust." },
     { id: "water", name: "Distilled water", why: "Mixes the cleaner and rinses it off without leaving minerals." },
     { id: "naphtha", name: "Naphtha, such as Ronsonol lighter fluid", why: "Hand cleaning for the balance and pallet fork." },
