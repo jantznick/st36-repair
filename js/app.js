@@ -506,11 +506,14 @@
     const kitCard = (g) => {
       const sum = g.items.reduce((a, x) => a + (x.price || 0), 0);
       return `<section class="card">
-        <div class="card-head"><h3>${esc(g.title)}</h3>${sum ? `<span class="card-sub">${money(sum)}</span>` : ""}</div>
+        <div class="card-head"><h3>${esc(g.title)}</h3>${sum ? `<span class="card-sub">${esc(g.shop)} · ${money(sum)}</span>` : ""}</div>
         <ul class="checklist">${g.items.map((x) => `<li><div class="check-item kit-item ${state.kit[x.id] ? "checked" : ""}" role="checkbox" tabindex="0" aria-checked="${!!state.kit[x.id]}" data-kit="${x.id}">
           <span class="check-box">${icon("check")}</span>
           <span class="kit-body"><span class="kit-name">${esc(x.name)}</span><span class="kit-why">${esc(x.why)}</span></span>
-          ${x.price ? `<span class="kit-price">${money(x.price)}</span>` : ""}</div></li>`).join("")}</ul></section>`;
+          ${x.price ? `<span class="kit-price">${money(x.price)}</span>` : ""}</div></li>`).join("")}</ul>
+        ${g.items.filter((x) => x.url).map((x) => `<a class="kit-link" href="${x.url}" target="_blank" rel="noopener">View on ${esc(g.shop)}</a>`).join("")}
+        ${g.notes ? `<dl class="kit-notes">${g.notes.map((n) => `<div><dt>${esc(n[0])}</dt><dd>${esc(n[1])}</dd></div>`).join("")}</dl>` : ""}
+        ${g.tip ? `<p class="kit-why">${esc(g.tip)}</p>` : ""}</section>`;
     };
     const total = KIT.flatMap((g) => g.items).reduce((a, x) => a + (x.price || 0), 0);
     return `<div class="page">
@@ -522,7 +525,7 @@
       <section class="section">
         <div class="section-head"><h2>Starter kit</h2><p id="kitCount"></p></div>
         <div class="grid grid-2">${KIT.map(kitCard).join("")}</div>
-        <p class="card-sub">Priced items come to <b>${money(total)}</b> at Jules Borel, before shipping and tax. Prices on this page were checked in December 2026.</p>
+        <p class="card-sub">Priced items come to about <b>${money(total)}</b> in total, before shipping and tax. Prices on this page were checked in December 2026.</p>
       </section>
       <section class="section">
         <div class="section-head"><h2>Magnification for both eyes</h2></div>

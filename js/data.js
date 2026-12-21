@@ -532,20 +532,21 @@ const TERMS = [
 
 /* ---------- Tools & supplies (prices checked December 2026, before shipping and tax) ---------- */
 const KIT = [
-  { title: "Oiling", items: [
-    { id: "o9010", name: "Moebius 9010 oil, 2 ml", price: 39.95, why: "Thin oil for the fast, light parts: balance jewels, escape wheel and fourth wheel." },
-    { id: "o9104", name: "Moebius 9104 (HP1300) oil, 2 ml", price: 39.95, why: "Thick oil for the slow, loaded parts: barrel arbor and center wheel. It can stand in for grease on the winding parts at first." },
-    { id: "oilerxs", name: "Bergeon oiler, extra-small, black (30102-NN)", price: 5.5, why: "Places tiny drops of 9010." },
-    { id: "oilers", name: "Bergeon oiler, small, red (30102-A)", price: 5.5, why: "Used only for HP1300, so the two oils never mix." },
-    { id: "oilcup", name: "Three-way oil cup (OL273)", price: 3.95, why: "Holds a drop of each oil, so you never dip into the bottles." }
-  ] },
-  { title: "Cleaning", items: [
+  { title: "Oiling kit", shop: "eBay", items: [
+    { id: "oilkit", name: "The Watch Revival oiling kit, with barrel greases and pallet fork grease", price: 60, why: "Small vials of 9010, HP1300, 9504, 8200, 8217 and 9415, plus a Bergeon oiler, stand, Rodico and pegwood. You only use tiny drops, so small vials go a long way.", url: "https://www.ebay.com/itm/204899092680" }
+  ], notes: [
+    ["9010", "Thin oil for the balance jewels, escape wheel and fourth wheel."],
+    ["HP1300", "Thick oil for the barrel arbor and center wheel."],
+    ["9504", "Grease for the winding and setting parts."],
+    ["9415", "Grease for the pallet stones."],
+    ["8200", "Mainspring grease, for when you open the barrel."],
+    ["8217", "Braking grease for the barrel wall of automatics such as the NH35. Don't use it on the hand-wound ST36."]
+  ], tip: "With one oiler, clean the tip in Rodico each time you switch oils. The oils are repackaged from larger bottles, so label each vial and note the date." },
+  { title: "Cleaning", shop: "Jules Borel", items: [
     { id: "sonic", name: "Jules Sonic concentrate, 1 quart", price: 15.5, why: "Water-based cleaner that goes in the ultrasonic." },
-    { id: "rodico", name: "Rodico, 2 bars (6033)", price: 14, why: "Lifts excess oil and fingerprints, and holds small parts still." },
-    { id: "pegwood", name: "Pegwood, 3 mm, about 24 sticks", price: 7, why: "Cleans out jewel holes without scratching." },
     { id: "cots", name: "Finger cots, medium, 144 (7966-18)", price: 7.75, why: "Keep skin oil off clean parts. Check the size, and choose nitrile if you have a latex allergy." }
   ] },
-  { title: "Seeing and sorting", items: [
+  { title: "Seeing and sorting", shop: "Jules Borel", items: [
     { id: "loupe1", name: "Plastic loupe, 1 in working distance (EL902-1/2)", price: 2.83, why: "About 10×, for checking oil and pivots." },
     { id: "loupe2", name: "Plastic loupe, 2 in working distance (EL902)", price: 3, why: "For general work. It is labeled 10×, but a 2 in distance usually means about 5×." },
     { id: "trays", name: "Covered 6-section trays, 2 (CV270)", price: 8.76, why: "Keep parts sorted and free of dust." }
@@ -567,8 +568,6 @@ const MAGNIFIERS = [
 ];
 
 const BUY_LATER = [
-  ["Moebius 9415", "$45.95", "Proper grease for the pallet stones. Buy this first, before moving on to an NH35. Until then, a trace of 9010 is a workable compromise on a practice ST36."],
-  ["Moebius 8200", "$29.95", "Mainspring grease. Only needed once you open the barrel."],
-  ["Timegrapher (Weishi 1000)", "about $110–180", "Worth it once you regulate often. Start with a phone app, and treat its amplitude reading as approximate."],
-  ["Braking grease, such as Moebius 8217", "$44.95–64.95", "For the barrel wall of automatics such as the NH35 and Miyota 90 series. Not used on the hand-wound ST36."]
+  ["Full bottles of Moebius oil", "about $40 each", "When a small vial runs out or passes its date. Start with whichever one you use most."],
+  ["Timegrapher (Weishi 1000)", "about $110–180", "Worth it once you regulate often. Start with a phone app, and treat its amplitude reading as approximate."]
 ];
