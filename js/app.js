@@ -535,6 +535,25 @@
         ${figure(D.pivots.src, "Pivots", "Check both ends of every wheel, and the balance.", false)}
       </div>
       <section class="section">
+        <div class="section-head"><h2>Test it in this order</h2></div>
+        <p class="kit-note">Power flows from the mainspring to the hands. On the bench you test in a slightly different order, because some parts have to come off first.</p>
+        <div class="grid grid-3">${BENCH_ORDER.map(([t, d], i) => `<section class="card"><div class="card-head"><h3>${i + 1}. ${esc(t)}</h3></div><p class="kit-note">${esc(d)}</p></section>`).join("")}</div>
+        <div class="callout warn"><b>Before the fork comes out</b><span>Let the mainspring down fully, every time. With power on, the wheels spin fast enough to break their pivots.</span></div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>Tests and examples for each stage</h2></div>
+        <p class="kit-note">Open the stage you're testing.</p>
+        <div class="stage-list">${FAULT_STAGES.map((g, i) => `<details class="card stage" id="stage-${g.id}"${i ? "" : " open"}>
+          <summary class="no-terms"><span class="stage-num">${i + 1}</span><span class="stage-title"><b>${esc(g.title)}</b><span>${esc(g.ask)}</span></span>${icon("chevron")}</summary>
+          <div class="stage-body">
+            <div class="callout info"><b>What healthy looks like</b><span>${esc(g.good)}</span></div>
+            <div><h4>Try this</h4><ol class="stage-tests">${g.tests.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+            <div><h4>What you might find</h4><div class="fault-list">${g.signs.map(([see, means, next]) => `<div class="fault-row"><b>${esc(see)}</b><div><span class="fault-label">Usually means</span>${esc(means)}</div><div><span class="fault-label">Next</span>${esc(next)}</div></div>`).join("")}</div></div>
+            <div class="stage-example"><b>Example</b><span>${esc(g.example)}</span></div>
+          </div></details>`).join("")}</div>
+        <section class="card"><div class="card-head"><h3>Good habits</h3></div>${list(FAULT_HABITS)}</section>
+      </section>
+      <section class="section">
         <div class="section-head"><h2>What is it doing?</h2></div>
         <div class="search-wrap">${icon("search")}<input class="search" id="search" placeholder="Search symptoms, e.g. stops, fast, crown" autocomplete="off"></div>
         <div id="list" style="display:flex;flex-direction:column;gap:24px">${FAULTS.map((f) => `<section class="card fault" data-text="${esc([f.title, f.note || "", ...f.causes.flat()].join(" ").toLowerCase())}">
