@@ -336,6 +336,17 @@ button.chip .i { width: 14px; height: 14px; opacity: .7; }
 .check-item.checked .check-box { background: var(--good); border-color: var(--good); color: #fff; }
 .check-item.checked .check-text { color: var(--text-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text-3) 50%, transparent); }
 .check-item .term-i { text-decoration: none; }
+.kit-note { color: var(--text-2); }
+.kit-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kit-name { font-weight: 600; }
+.kit-why { font-size: .86rem; color: var(--text-2); }
+.kit-link { align-self: flex-start; font-size: .9rem; }
+.kit-notes { display: flex; flex-direction: column; gap: var(--s2); margin: 0; font-size: .88rem; }
+.kit-notes div { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--s3); }
+.kit-notes dt { font-weight: 600; }
+.kit-notes dd { margin: 0; color: var(--text-2); }
+.kit-price { flex: none; font-size: .88rem; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.kit-item.checked .kit-name { color: var(--text-3); text-decoration: line-through; }
 .checklist-foot { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--border); }
 .checklist-foot .row { display: flex; gap: var(--s2); }
 .checklist-foot .row .btn { flex: 1; }
@@ -452,6 +463,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: var(--s5); animation: fade .15s; }
 .modal[hidden] { display: none; }
 .modal-card { position: relative; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: var(--s6); display: flex; flex-direction: column; gap: var(--s4); animation: rise .18s ease; }
+#modalBody { display: flex; flex-direction: column; gap: var(--s4); }
 .modal-card.sm { max-width: 420px; }
 .modal-close { position: absolute; top: var(--s3); right: var(--s3); }
 .modal-eyebrow { font-size: .75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
@@ -460,8 +472,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .dialog-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
 .dialog-icon.danger { background: var(--danger-soft); color: var(--danger); }
 .dialog-icon.info { background: var(--info-soft); color: var(--info); }
-.callout { padding: var(--s3) var(--s4); border-radius: var(--r-sm); font-size: .9rem; display: flex; flex-direction: column; gap: 2px; color: var(--text-2); }
-.callout b { color: var(--text); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.callout { padding: var(--s3) var(--s4); border-radius: var(--r-sm); font-size: .9rem; color: var(--text-2); }
+.callout > b:first-child { display: block; margin-bottom: 2px; color: var(--text); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
 .callout.warn { background: var(--warn-soft); border-left: 3px solid var(--warn); }
 .callout.info { background: var(--info-soft); border-left: 3px solid var(--info); }
 .step-links { display: flex; flex-direction: column; gap: var(--s1); }
