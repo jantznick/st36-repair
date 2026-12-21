@@ -309,6 +309,7 @@
       <div><div class="nav-group-title">Service steps</div>${phases}</div>
       <div><div class="nav-group-title">Reference</div>
         ${link("faults", "search", "Fault finding")}
+        ${link("manuals", "note", "Parts & manuals")}
         ${link("supplies", "toolbox", "Tools & supplies")}
         ${link("terms", "terms", "Watch terms")}
         ${link("parts", "parts", "Parts glossary")}
@@ -546,6 +547,34 @@
         </div>
         <div class="callout warn"><b>Old glowing dials</b><span>Glowing paint from before about 1970 may contain radium. Don't scrape, sand or brush it, and don't breathe in any dust. Avoid watches where the paint is flaking.</span></div>
       </section>
+    </div>`;
+  };
+
+  views.manuals = () => {
+    const list = (items) => `<ul class="bullets prose">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    return `<div class="page">
+      <header class="page-head">
+        <div class="eyebrow">${icon("note")} Reference</div>
+        <h1>Parts &amp; manuals</h1>
+        <p class="lede">How to find out what movement you have, get a manual for it and buy the right parts.</p>
+      </header>
+      <section class="section">
+        <div class="section-head"><h2>Identify your movement</h2></div>
+        <div class="grid grid-3">${LOOKUP_STEPS.map(([t, d], i) => `<section class="card"><div class="card-head"><h3>${i + 1}. ${esc(t)}</h3></div><p class="kit-note">${esc(d)}</p></section>`).join("")}</div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>Where to look</h2><p>These links open websites, so you need to be online</p></div>
+        <div class="grid grid-3">${LOOKUP_SITES.map((x) => `<section class="card"><div class="card-head"><h3>${esc(x.name)}</h3></div>
+          <div class="head-meta"><span class="status todo">${esc(x.use)}</span></div>
+          <p class="kit-note">${esc(x.why)}</p><a class="kit-link" href="${x.url}" target="_blank" rel="noopener">Open ${esc(x.name)}</a></section>`).join("")}</div>
+      </section>
+      <section class="section">
+        <div class="grid grid-2">
+          <section class="card"><div class="card-head"><h3>Buying the right part</h3></div>${list(PART_TIPS)}</section>
+          <section class="card"><div class="card-head"><h3>Low-cost unbranded movements</h3></div>${list(CHEAP_TIPS)}</section>
+        </div>
+      </section>
+      <div class="callout info"><b>No manual?</b><span>That's common, and you can still service the watch. Pick “Any mechanical watch” from the menu at the top, take plenty of photos, and use <a href="#faults">Fault finding</a> to work out what's wrong.</span></div>
     </div>`;
   };
 

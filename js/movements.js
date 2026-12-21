@@ -43,7 +43,8 @@ const MOVEMENTS = [
   buildNH3(false),
   buildNH3(true)
 ];
-MOVEMENTS.push(buildGeneric(MOVEMENTS[1]));
+const GENERIC = buildGeneric(MOVEMENTS[1]);
+MOVEMENTS.push(buildSkeleton2004(GENERIC), GENERIC);
 
 /* Diagrams that apply to every watch, added to the matching steps. */
 addDiagrams(STEPS, {

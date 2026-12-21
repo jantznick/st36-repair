@@ -520,8 +520,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
 @media (max-width: 600px) {
   .topbar { padding: 0 var(--s3); gap: var(--s2); }
   .btn-label { display: none; }
-  .topbar .btn { padding: 0 var(--s3); }
-  .popover.watch-menu { left: -46px; }
+  .topbar .btn { padding: 0 10px; }
+  .topbar .watch-btn { padding: 0 var(--s2); gap: var(--s1); }
+  .topbar .brand, .topbar-right { gap: var(--s1); }
+  .popover.watch-menu { left: -42px; }
   h1 { font-size: 1.6rem; }
   .grid-4, .fault-row { grid-template-columns: 1fr; }
   .fault-row { gap: var(--s2); }
