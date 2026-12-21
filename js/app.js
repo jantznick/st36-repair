@@ -309,12 +309,16 @@
       <div><div class="nav-group-title">Service steps</div>${phases}</div>
       <div><div class="nav-group-title">Reference</div>
         ${link("faults", "search", "Fault finding")}
+        ${link("diagram", "list", "Using a parts diagram")}
         ${link("manuals", "note", "Parts & manuals")}
         ${link("supplies", "toolbox", "Tools & supplies")}
         ${link("terms", "terms", "Watch terms")}
         ${link("parts", "parts", "Parts glossary")}
         ${link("lube", "drop", "Lubrication chart")}
         ${link("specs", "ruler", "Specifications")}
+      </div>
+      <div><div class="nav-group-title">The whole watch</div>
+        ${link("outside", "timer", "Case, dial, hands & band")}
       </div>`;
     markActive();
   }
@@ -574,9 +578,60 @@
           <section class="card"><div class="card-head"><h3>Low-cost unbranded movements</h3></div>${list(CHEAP_TIPS)}</section>
         </div>
       </section>
-      <div class="callout info"><b>No manual?</b><span>That's common, and you can still service the watch. Pick “Any mechanical watch” from the menu at the top, take plenty of photos, and use <a href="#faults">Fault finding</a> to work out what's wrong.</span></div>
+      <div class="callout info"><b>No manual?</b><span>That's common, and you can still service the watch. Pick “Any mechanical watch” from the menu at the top, take plenty of photos, and use <a href="#faults">Fault finding</a> to work out what's wrong. If you have an exploded drawing, see <a href="#diagram">Using a parts diagram</a>.</span></div>
+      <div class="callout info"><b>Need a case, dial, hands or band?</b><span>See <a href="#outside">Case, dial, hands &amp; band</a>.</span></div>
     </div>`;
   };
+
+  /* Small helpers for the reference pages */
+  const refList = (items) => `<ul class="bullets prose">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const refTable = (heads, rows) => `<section class="card table-wrap"><table class="tbl stack"><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-head="${esc(heads[i])}"${i ? "" : ' style="color:var(--text)"'}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>`;
+  const refCards = (rows, cols, numbered) => `<div class="grid grid-${cols}">${rows.map(([t, d], i) => `<section class="card"><div class="card-head"><h3>${numbered ? `${i + 1}. ` : ""}${esc(t)}</h3></div><p class="kit-note">${esc(d)}</p></section>`).join("")}</div>`;
+  const refSection = (title, body, note) => `<section class="section"><div class="section-head"><h2>${esc(title)}</h2></div>${note ? `<p class="kit-note">${esc(note)}</p>` : ""}${body}</section>`;
+
+  views.diagram = () => `<div class="page">
+    <header class="page-head">
+      <div class="eyebrow">${icon("list")} Reference</div>
+      <h1>Using a parts diagram</h1>
+      <p class="lede">No tutorial for your watch? An exploded drawing, or “blow-up”, is enough to work from. It shows what's there and how it stacks. This page adds what it leaves out: the order, the risks and the tests.</p>
+    </header>
+    ${refSection("1. Read the drawing", `${figure("imgs/gen-exploded.svg", "An example drawing", "Work from the outside in on each side. The main plate is in the middle.", false)}${refCards(DG_READ, 2)}`)}
+    ${refSection("2. Use the part numbers", `<div class="num-grid">${DG_NUMBERS.map(([n, t]) => `<div><b>${n}</b><span>${esc(t)}</span></div>`).join("")}</div>
+      <div class="callout info"><b>The screw trick</b><span>A screw is often “5” plus the number of the part it holds. So 5121 holds the balance cock (121), and 5415 holds the ratchet wheel (415).</span></div>`,
+      "Many Swiss movements use the same number for the same job. Check it against the drawing, because Seiko, Citizen and many Chinese and older movements use their own numbers.")}
+    ${refSection("3. Sort every part into a section", refTable(["Section", "Typical parts", "Side"], DG_SECTIONS), "Go down the parts list and put each part in a group. Look up anything you can't place before you start.")}
+    ${refSection("4. Put the sections in order", `${figure(D.order.src, "The usual order", "Start with this, then adjust it to your drawing.", false)}${refCards(DG_QUESTIONS, 3)}`)}
+    ${refSection("5. Mark the danger points", refTable(["Look for", "Why it matters"], DG_DANGERS), "Write these on your list before you pick up a screwdriver.")}
+    <section class="section"><div class="grid grid-2">
+      <section class="card"><div class="card-head"><h3>6. Make your photos the tutorial</h3></div>${refList(DG_PHOTOS)}</section>
+      <section class="card"><div class="card-head"><h3>If a part won't lift</h3></div><p class="kit-note">Stop. There's usually a hidden screw, a hook, or a part above it that you missed. Go back to the drawing before you use any force.</p></section>
+    </div></section>
+    ${refSection("7. Test each section as you rebuild", refTable(["After refitting", "Test"], DG_TESTS), "If a test fails, the fault is most likely in the section you just fitted.")}
+    <div class="callout info"><b>Keep track of it here</b><span>Pick “Any mechanical watch” from the menu at the top. Its steps follow this same order, and you can add your own photos and notes to each one.</span></div>
+  </div>`;
+
+  views.outside = () => `<div class="page">
+    <header class="page-head">
+      <div class="eyebrow">${icon("timer")} The whole watch</div>
+      <h1>Case, dial, hands &amp; band</h1>
+      <p class="lede">Everything outside the movement: what each part is, what to measure and where to buy it. For the inside, use the watch guides.</p>
+    </header>
+    <div class="grid grid-2 top">
+      ${figure("imgs/whole-watch.svg", "Every part of a watch", "Click to enlarge.", false)}
+      <div style="display:flex;flex-direction:column;gap:24px">${figure("imgs/whole-watch-measure.svg", "What to measure", "Calipers that read to 0.01 mm make this much easier.", false)}
+        <div class="callout info"><b>Start with the movement</b><span>The case, dial, hands and stem all have to fit it. Find its number before you buy anything.</span></div></div>
+    </div>
+    ${refSection("Each part, and how to get the right one", `<div class="grid grid-2">${OUTER_PARTS.map((p) => `<section class="card"><div class="card-head"><h3>${esc(p.name)}</h3></div><p class="kit-note">${esc(p.what)}</p>
+      <dl class="kit-notes"><div><dt>Measure</dt><dd>${esc(p.measure)}</dd></div><div><dt>Buy</dt><dd>${esc(p.buy)}</dd></div></dl></section>`).join("")}</div>`)}
+    ${refSection("What fits your watch", refTable(["Movement", "Dial and case", "Hand hole sizes"], OUTER_FIT), "Checked in December 2026. Sellers make mistakes, so compare with your own measurements too.")}
+    ${refSection("Building a watch? Choose in this order", refCards(OUTER_ORDER, 3, true))}
+    ${refSection("Where to buy", `<div class="grid grid-3">${OUTER_SHOPS.map((x) => `<section class="card"><div class="card-head"><h3>${esc(x.name)}</h3></div>
+      <div class="head-meta"><span class="status todo">${esc(x.use)}</span></div><p class="kit-note">${esc(x.why)}</p><a class="kit-link" href="${x.url}" target="_blank" rel="noopener">Open ${esc(x.name)}</a></section>`).join("")}</div>`, "These links open websites, so you need to be online.")}
+    <section class="card"><div class="card-head"><h3>Older and broken watches</h3></div>${refList(OUTER_OLD)}</section>
+    <div class="callout warn"><b>Water resistance</b><span>Once you've opened a watch, don't trust it near water until it has new gaskets and has passed a pressure test.</span></div>
+    <div class="callout warn"><b>Old glowing dials and hands</b><span>Glowing paint from before about 1970 may contain radium. Don't scrape, sand or brush it, and don't breathe in any dust.</span></div>
+  </div>`;
 
   const money = (n) => "$" + n.toFixed(2);
   views.supplies = () => {

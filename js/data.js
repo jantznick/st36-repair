@@ -527,7 +527,14 @@ const TERMS = [
   { id: "loupe", label: "Loupe", match: "loupes?", def: "A magnifying eyeglass for one eye. 3×–5× suits general work and 10× suits inspection. For depth perception, use a two-eye magnifier instead (see Tools & supplies)." },
   { id: "fingercots", label: "Finger cots", match: "finger cots?", def: "Thin rubber covers for your fingertips that keep skin oils and sweat off the parts." },
   { id: "handlevers", label: "Hand levers", match: "hand levers", def: "A pair of small levers used together to lift the hands straight off without bending them." },
-  { id: "ligne", label: "Ligne", match: "lignes?", def: "An old French unit for movement diameter. 1 ligne ≈ 2.256 mm, so 16½ lignes ≈ 36.6 mm." }
+  { id: "ligne", label: "Ligne", match: "lignes?", def: "An old French unit for movement diameter. 1 ligne ≈ 2.256 mm, so 16½ lignes ≈ 36.6 mm." },
+  { id: "donor", label: "Donor movement", match: "donors?( movements?)?", core: true, def: "A second movement of the same type, bought to supply parts. It's often cheaper than ordering parts one by one." },
+  { id: "crystal", label: "Crystal", match: "crystals?", def: "The clear window over the dial. It's made of acrylic, mineral glass or sapphire." },
+  { id: "bezel", label: "Bezel", match: "bezels?", def: "The ring around the crystal. It can be fixed, snapped on, or made to turn." },
+  { id: "lugs", label: "Lugs and lug width", match: "lug width|lugs", def: "Lugs are the four arms on the case that hold the band. Lug width is the gap between a pair of them, in millimeters. The band has to match it." },
+  { id: "springbar", label: "Spring bar", match: "spring bars?", def: "A thin sprung pin that holds the band between the lugs. Squeeze its end to release it." },
+  { id: "gasket", label: "Gasket", match: "gaskets?", def: "A rubber or plastic ring that seals a joint against dust and water. It hardens with age." },
+  { id: "smallseconds", label: "Small seconds", match: "small seconds", def: "A seconds hand on its own little dial, instead of in the center." }
 ];
 
 /* ---------- Tools & supplies (prices checked December 2026, before shipping and tax) ---------- */
