@@ -1,5 +1,5 @@
 /* =========================================================
-   ST3620 Workbench Guide — styles
+   Watch Workbench Guide — styles
    Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48
    ========================================================= */
 :root {
@@ -130,9 +130,17 @@ kbd {
 }
 .brand { display: flex; align-items: center; gap: var(--s3); color: var(--text); text-decoration: none !important; width: calc(var(--side) - var(--s5)); }
 .brand-logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text b { font-size: .95rem; }
-.brand-text span { font-size: .78rem; color: var(--text-3); }
+.brand-logo { flex: none; }
+.watch-btn-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.watch-btn-text small { font-size: .7rem; font-weight: 500; color: var(--text-3); }
+.watch-btn-text b { font-size: .95rem; }
+.popover.watch-menu { left: 0; right: auto; width: min(300px, calc(100vw - var(--s6))); gap: var(--s2); }
+.watch-opt { font: inherit; color: var(--text); text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: transparent; border: 1px solid var(--border); border-radius: var(--r-sm); }
+.watch-opt:hover { background: var(--surface-2); }
+.watch-opt.on { background: var(--accent-soft); border-color: var(--accent); }
+.watch-opt.on .i { color: var(--accent); }
+.watch-opt-text { display: flex; flex-direction: column; gap: 2px; }
+.watch-opt-text span { font-size: .8rem; color: var(--text-2); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--s3); }
 .overall { width: 210px; margin-right: var(--s3); }
 .overall-label { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-3); margin-bottom: 5px; }
@@ -336,6 +344,10 @@ button.chip .i { width: 14px; height: 14px; opacity: .7; }
 .check-item.checked .check-box { background: var(--good); border-color: var(--good); color: #fff; }
 .check-item.checked .check-text { color: var(--text-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text-3) 50%, transparent); }
 .check-item .term-i { text-decoration: none; }
+.fault-list { display: flex; flex-direction: column; }
+.fault-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--border); font-size: .92rem; color: var(--text-2); }
+.fault-row > b { color: var(--text); }
+.fault-label { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
 .kit-note { color: var(--text-2); }
 .kit-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .kit-name { font-weight: 600; }
@@ -509,9 +521,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
   .topbar { padding: 0 var(--s3); gap: var(--s2); }
   .btn-label { display: none; }
   .topbar .btn { padding: 0 var(--s3); }
-  .brand-text span { display: none; }
+  .popover.watch-menu { left: -46px; }
   h1 { font-size: 1.6rem; }
-  .grid-4 { grid-template-columns: 1fr; }
+  .grid-4, .fault-row { grid-template-columns: 1fr; }
+  .fault-row { gap: var(--s2); }
   .card { padding: var(--s4); }
   .pager { grid-template-columns: 1fr; }
   .pager .next { grid-column: 1; }
