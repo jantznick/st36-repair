@@ -63,6 +63,106 @@ const FAULTS = [
   ] }
 ];
 
+/* The order you can really test in. Power flows from the mainspring to the hands, but some parts have to come off first. */
+const BENCH_ORDER = [
+  ["Case closed", "Wind it, set the hands and listen. Use a compass and a timegrapher if you have them."],
+  ["Case open, nothing removed", "Look for rust, loose screws and stray hairs. Watch the balance swing."],
+  ["Hands and dial off", "Does it run now? If so, the hands or dial were stopping it."],
+  ["Balance off", "Wind a few clicks and flick the pallet fork."],
+  ["Power let down, fork off", "Add one click of power and watch the wheels spin."],
+  ["Power let down again", "Feel each wheel, then take it apart and inspect every part."]
+];
+
+/* Tests for each stage. signs: [what you see, what it usually means, what to do next] */
+const FAULT_STAGES = [
+  { id: "mainspring", title: "Mainspring and winding", ask: "Is power going in, and staying in?",
+    good: "The crown turns smoothly with a soft clicking. A hand-wound watch gets firmer, then stops. An automatic never stops, because its mainspring slips when full.",
+    tests: [
+      "Wind slowly, about 10 turns. Feel for grinding, skipping or no resistance at all.",
+      "Watch the ratchet wheel as you wind. It should turn with the crown.",
+      "Let go of the crown. The ratchet wheel should move back very slightly, then hold.",
+      "Later, with the power let down and the barrel out, open it. The spring should be in one piece and hooked at both ends."
+    ],
+    signs: [
+      ["The ratchet wheel turns forever with no resistance", "Broken mainspring, or its inner end has come off the hook. On an automatic, some slipping is normal.", "Open the barrel and look."],
+      ["The ratchet wheel spins back when you let go", "The click or its spring isn't holding.", "Check for a missing spring, dirt or a worn tip."],
+      ["The crown turns but the ratchet wheel doesn't", "Worn or missing winding parts.", "Check the crown wheel, winding pinion and clutch wheel."],
+      ["Winding feels gritty", "Dirt, rust or no grease.", "Clean first, then look for worn teeth."]
+    ],
+    example: "A hand-wound watch winds forever and never ticks. The ratchet wheel turns freely, so the winding parts work. Inside the barrel, the spring is in two pieces. A new mainspring fixes it." },
+  { id: "train", title: "Gear train", ask: "Do the wheels turn freely?",
+    good: "With the fork out, one click of power spins the wheels smoothly. They slow gently, and the last wheel often turns back a little before it stops.",
+    tests: [
+      "Let the power down fully, then remove the pallet fork.",
+      "Add one click of power. Watch the escape wheel, which spins fastest.",
+      "Let the power down again. Lift the rim of each wheel gently with tweezers. Each should have a tiny amount of up and down play.",
+      "Turn the wheels slowly with pegwood. Look for one spot where they always catch."
+    ],
+    signs: [
+      ["Nothing moves", "A jam, a broken pivot, or no power from the barrel.", "Start at the barrel and find the last wheel that has power on it."],
+      ["They spin, then stop suddenly", "Dirt or a bent tooth.", "Mark the wheels with a photo. Check the teeth that were touching when it stopped."],
+      ["They turn slowly and stop without turning back", "Old, sticky oil or dirty jewels.", "Clean everything, then repeat the test before you replace any parts."],
+      ["One wheel has no play", "The bridge isn't seated, or a pivot is bent.", "Loosen the bridge screws and see if the wheels free up. Never tighten a bridge to force it down."],
+      ["One wheel leans", "A broken pivot, or one that's out of its jewel.", "Take it out and check both ends."]
+    ],
+    example: "The wheels stop dead at the same point each time. Under magnification, there's a fiber between two teeth of the third wheel. Cleaning fixes it, with no new parts." },
+  { id: "escapement", title: "Escapement", ask: "Does power reach the pallet fork?",
+    good: "With the balance off and a little power on, a light nudge makes the fork snap to the other side and stay there. It works the same in both directions.",
+    tests: [
+      "Remove the balance. Wind two or three clicks.",
+      "Nudge the end of the fork with pegwood, just until it moves by itself. Repeat about 40 times, so every tooth of the escape wheel gets a turn.",
+      "Look at both pallet stones under magnification. They should be clean, square and unchipped.",
+      "Let the power down before you touch anything else."
+    ],
+    signs: [
+      ["The fork is limp in both directions", "No power is reaching it.", "Go back to the gear train test."],
+      ["It snaps one way but not the other", "A chipped, loose or dirty pallet stone.", "Compare the two stones side by side."],
+      ["It fails at one point in every turn", "A damaged or dirty escape wheel tooth.", "Check each tooth tip."],
+      ["It moves slowly instead of snapping", "Oil on the fork's pivots, or dirt.", "Clean it. The fork's pivots are normally left dry."]
+    ],
+    example: "The wheels spin well with the fork out. With it in, the fork snaps to the left but sticks on the right. One pallet stone is chipped, so the fork is replaced from a donor." },
+  { id: "balance", title: "Balance", ask: "Does it swing freely and evenly?",
+    good: "A gentle puff from a blower starts it. It swings level, with the hairspring opening and closing evenly, and settles slowly.",
+    tests: [
+      "Look from the side. The wheel should stay level and touch nothing.",
+      "Look from above. The hairspring coils should be evenly spaced and not touching.",
+      "Turn the watch dial up, dial down, then on its edge. The swing should be about the same dial up and dial down, and a little smaller on edge.",
+      "With all power let down and the fork out, puff air on the balance. It should swing for a good while by itself. Compare it with a healthy watch if you have one."
+    ],
+    signs: [
+      ["It wobbles or leans", "A broken or bent balance pivot.", "Check both pivots. The usual fix is a complete balance."],
+      ["It's strong dial up but weak dial down, or the reverse", "The pivot or jewel carrying the weight in the weak position is worn or dirty.", "Clean the jewels at that end, then inspect that pivot."],
+      ["It's weak in every position", "Old oil, a tired mainspring or a dirty gear train.", "Clean and oil the whole movement."],
+      ["It swings freely alone, but stops with the fork in", "The problem is at the escapement.", "Check the fork, and the impulse jewel under the balance."],
+      ["It races", "Magnetism, or hairspring coils sticking together.", "Demagnetize it first, then clean the hairspring."]
+    ],
+    example: "A watch runs dial down, but stops dial up. Every earlier test passes. The lower shock jewel is full of dried oil. After cleaning and oiling, it runs in both positions." },
+  { id: "hands", title: "Hands and dial side", ask: "Is the time getting to the hands?",
+    good: "The hands turn smoothly with light, even resistance when you set them. The minute hand goes around once while the hour hand moves one hour.",
+    tests: [
+      "Set the hands through a full 12 hours. Watch from the side for any that touch.",
+      "Note the time, and check again an hour later while the watch is ticking.",
+      "Listen near 12 on a watch with a date. Changing the date takes extra power, and can stop a weak watch.",
+      "Take the hands off and let it run overnight. If it keeps going, the hands were the problem."
+    ],
+    signs: [
+      ["It ticks, but the hands stay still or lose a lot of time", "A loose cannon pinion.", "Feel for very light resistance when setting. Tighten or replace it."],
+      ["Setting the hands feels very stiff", "A dry or over-tight cannon pinion.", "Clean it and add a little grease. Don't force it."],
+      ["It stops when two hands meet", "The hands touch each other.", "Level them, with a small gap between each."],
+      ["It stops near midnight", "The date parts are sticking, or the mainspring is weak.", "Check the date wheels, then the balance swing on a full wind."],
+      ["One hand slips and the other is fine", "That hand is loose on its post.", "Refit it, or close up its hole slightly."]
+    ],
+    example: "A watch looks healthy on a timegrapher but shows the wrong time. The hands turn with almost no resistance, so the cannon pinion is slipping. Tightening it fixes the watch." }
+];
+
+const FAULT_HABITS = [
+  "Change one thing at a time, then test again. Otherwise you won't know what fixed it.",
+  "Write down what you see before you clean. Cleaning can remove the evidence.",
+  "Clean before you buy parts. Dirt and old oil can look like a broken part.",
+  "Don't stop at the first fault. A watch that was dropped or got wet often has several.",
+  "Compare with a working movement of the same kind. It shows you what normal looks and feels like."
+];
+
 const BUYING = {
   good: [
     "“Runs if shaken” or “runs then stops”. That's often just old oil.",

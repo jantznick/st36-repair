@@ -350,6 +350,21 @@ button.chip .i { width: 14px; height: 14px; opacity: .7; }
 .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s2); }
 .num-grid > div { display: flex; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); font-size: .9rem; color: var(--text-2); }
 .num-grid b { color: var(--accent); min-width: 2.2em; }
+.stage-list { display: flex; flex-direction: column; gap: var(--s3); }
+.card.stage { gap: 0; padding: 0; }
+.stage summary { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); cursor: pointer; list-style: none; border-radius: inherit; }
+.stage summary::-webkit-details-marker { display: none; }
+.stage summary:hover { background: var(--surface-2); }
+.stage summary > .i { margin-left: auto; flex: none; color: var(--text-3); transition: transform .15s; }
+.stage[open] summary > .i { transform: rotate(90deg); }
+.stage-num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--accent); border: 1px solid var(--border-strong); }
+.stage-title { display: flex; flex-direction: column; }
+.stage-title > span { color: var(--text-3); font-size: .92rem; }
+.stage-body { display: flex; flex-direction: column; gap: var(--s5); padding: var(--s3) var(--s5) var(--s5); }
+.stage-body h4 { margin: 0 0 var(--s2); font-size: 1rem; }
+.stage-tests { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s2); color: var(--text-2); font-size: .95rem; }
+.stage-example { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--surface-2); font-size: .92rem; color: var(--text-2); }
+.stage-example b { display: block; color: var(--text); margin-bottom: 2px; }
 .fault-list { display: flex; flex-direction: column; }
 .fault-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--border); font-size: .92rem; color: var(--text-2); }
 .fault-row > b { color: var(--text); }
