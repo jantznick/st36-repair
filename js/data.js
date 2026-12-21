@@ -55,7 +55,7 @@ const STEPS = [
     id: "p1", phase: "prep",
     title: "Set up your bench",
     summary: "A clean, organised bench is half the job. Get your tools and tray ready before anything comes apart.",
-    tools: ["Screwdrivers 1.0–1.6 mm", "Brass/anti-magnetic tweezers", "Movement holder", "Loupe (3×–5×)", "Rodico", "Air blower", "Finger cots", "Covered parts tray", "Pegwood"],
+    tools: ["Screwdrivers 1.0–1.6 mm", "Brass/anti-magnetic tweezers", "Movement holder", "Loupe or two-eye magnifier (3×–5×)", "Rodico", "Air blower", "Finger cots", "Covered parts tray", "Pegwood"],
     actions: [
       "Clear the bench and lay down a light-coloured mat (tiny parts show up best on it).",
       "Put on finger cots so skin oils don't get on the parts.",
@@ -260,20 +260,27 @@ const STEPS = [
     id: "c1", phase: "clean",
     title: "Clean the parts",
     summary: "Remove all the old oil and dirt before anything goes back together.",
-    tools: ["Watch cleaning solution / naphtha", "Rinse", "Jars or ultrasonic", "Pegwood", "Air blower"],
+    tools: ["Ultrasonic cleaner", "Water-based watch cleaner", "Distilled water", "99% isopropyl alcohol", "Naphtha", "Lidded glass jars", "Fine mesh strainer", "Pegwood", "Air blower"],
+    cautions: [
+      "Naphtha and alcohol are flammable. Never put either one in the ultrasonic. Use them in small lidded jars, with good ventilation and no flames or sparks nearby.",
+      "Keep the balance and pallet fork out of the ultrasonic and out of alcohol. Alcohol attacks the shellac that holds their jewels.",
+      "Water rusts steel quickly. Go straight from the water rinse to the alcohol rinse, then dry at once."
+    ],
     actions: [
-      "Clean plates, bridges, wheels and screws in watch cleaning solution, then rinse and dry them fully.",
-      "Clean the pallet fork without alcohol. Alcohol softens the shellac that holds the pallet stones.",
-      "Clean the balance gently (a short dip, no aggressive ultrasonic). Make sure the hairspring coils don't stick together.",
-      "Push sharpened pegwood through every jewel hole until it comes out clean.",
-      "Blow everything dry. Don't touch clean parts with bare fingers."
+      "Push sharpened pegwood through the jewel holes in the plate and bridges until it comes out clean.",
+      "Run the plate, bridges, wheels and screws in the ultrasonic with diluted water-based cleaner. Follow the label for strength, and keep small parts in a fine mesh strainer.",
+      "Rinse those parts in distilled water, then in 99% isopropyl alcohol.",
+      "Dry them immediately with the blower, then leave them under a cover until the last of the alcohol has evaporated.",
+      "Swish the pallet fork gently by hand in a small jar of naphtha, then let it air dry.",
+      "Do the same with the balance, still attached to its cock. Make sure the hairspring coils don't stick together.",
+      "Don't touch clean parts with bare fingers."
     ]
   },
   {
     id: "c2", phase: "clean",
     title: "Inspect for wear & damage",
     summary: "Under the loupe, check every part before reassembly.",
-    tools: ["Loupe 5×–10×"],
+    tools: ["Loupe or stereo microscope, 5×–10×"],
     actions: [
       "Pivots: straight, polished and unworn, with no rust.",
       "Jewels: no chips or cracks. The holes are round, not oval.",
@@ -346,7 +353,7 @@ const STEPS = [
     title: "Refit pallet fork & pallet bridge",
     summary: "Put the escapement back and check the fork snaps cleanly between its banking pins.",
     images: [{ src: "imgs/paletforkbridge_2.jpg", caption: "Pallet bridge and pallet fork" }],
-    lube: "Escapement oil (e.g. Moebius 9415 or 941): a tiny amount on the exit pallet stone face, then let the train turn it over a few teeth. Pallet fork pivot jewels: light oil (9010).",
+    lube: "Escapement oil (e.g. Moebius 9415 or 941): a tiny amount on the exit pallet stone face, then let the train turn it over a few teeth. Leave the pallet fork pivots dry: oil there adds drag and lowers amplitude.",
     actions: [
       "Fit the pallet fork with the stones engaging the escape wheel.",
       "Fit the pallet bridge, making sure the upper pivot enters its jewel. Fit the screws.",
@@ -428,7 +435,7 @@ const LUBE = [
   ["Center & third wheel jewels", "Medium oil", "Moebius HP1300"],
   ["Fourth & escape wheel jewels", "Light oil", "Moebius 9010"],
   ["Pallet stones / escape teeth", "Escapement oil", "Moebius 9415 or 941"],
-  ["Pallet fork pivots", "Light oil", "Moebius 9010"],
+  ["Pallet fork pivots", "None: leave dry", "—"],
   ["Balance cap jewels", "Light oil", "Moebius 9010"],
   ["Crown wheel, click", "Grease", "Moebius 8300-type"],
   ["Cannon pinion", "Very light grease (optional)", "—"]
@@ -514,11 +521,54 @@ const TERMS = [
   { id: "beaterror", label: "Beat error", match: "beat error", def: "The difference in timing between the 'tick' and the 'tock', in milliseconds. 0 ms means the balance rests exactly centered. Under 1 ms is good." },
   { id: "liftangle", label: "Lift angle", match: "lift angle", def: "The angle the balance turns while the impulse jewel is touching the pallet fork. A timegrapher needs this number to calculate amplitude (about 44° for this movement)." },
   { id: "timegrapher", label: "Timegrapher", match: "timegraphers?", def: "An electronic tester with a microphone that listens to the ticks. It reports rate, amplitude and beat error." },
-  { id: "flick", label: "Flick test", match: "flick test", def: "A check of the escapement: with a little power on, nudge the pallet fork with pegwood. It should snap firmly back to the banking pin it came from." },
+  { id: "flick", label: "Flick test", match: "flick test", def: "A check of the escapement: with a little power on, nudge the pallet fork with pegwood. Once it passes the middle it should snap the rest of the way to the opposite banking pin and stay there." },
   { id: "rodico", label: "Rodico", match: "rodico", def: "A soft, putty-like cleaning compound. Use it to lift dirt and fingerprints, pick up tiny parts, and hold parts or springs still." },
   { id: "pegwood", label: "Pegwood", match: "pegwood", def: "Sharpened sticks of soft wood. Use them to clean jewel holes and to push parts gently without scratching them." },
-  { id: "loupe", label: "Loupe", match: "loupes?", def: "A magnifying eyeglass. 3×–5× suits general work and 10× suits inspection." },
+  { id: "loupe", label: "Loupe", match: "loupes?", def: "A magnifying eyeglass for one eye. 3×–5× suits general work and 10× suits inspection. For depth perception, use a two-eye magnifier instead (see Tools & supplies)." },
   { id: "fingercots", label: "Finger cots", match: "finger cots?", def: "Thin rubber covers for your fingertips that keep skin oils and sweat off the parts." },
   { id: "handlevers", label: "Hand levers", match: "hand levers", def: "A pair of small levers used together to lift the hands straight off without bending them." },
   { id: "ligne", label: "Ligne", match: "lignes?", def: "An old French unit for movement diameter. 1 ligne ≈ 2.256 mm, so 16½ lignes ≈ 36.6 mm." }
+];
+
+/* ---------- Tools & supplies (prices checked December 2026, before shipping and tax) ---------- */
+const KIT = [
+  { title: "Oiling", items: [
+    { id: "o9010", name: "Moebius 9010 oil, 2 ml", price: 39.95, why: "Thin oil for the fast, light parts: balance jewels, escape wheel and fourth wheel." },
+    { id: "o9104", name: "Moebius 9104 (HP1300) oil, 2 ml", price: 39.95, why: "Thick oil for the slow, loaded parts: barrel arbor and center wheel. It can stand in for grease on the winding parts at first." },
+    { id: "oilerxs", name: "Bergeon oiler, extra-small, black (30102-NN)", price: 5.5, why: "Places tiny drops of 9010." },
+    { id: "oilers", name: "Bergeon oiler, small, red (30102-A)", price: 5.5, why: "Used only for HP1300, so the two oils never mix." },
+    { id: "oilcup", name: "Three-way oil cup (OL273)", price: 3.95, why: "Holds a drop of each oil, so you never dip into the bottles." }
+  ] },
+  { title: "Cleaning", items: [
+    { id: "sonic", name: "Jules Sonic concentrate, 1 quart", price: 15.5, why: "Water-based cleaner that goes in the ultrasonic." },
+    { id: "rodico", name: "Rodico, 2 bars (6033)", price: 14, why: "Lifts excess oil and fingerprints, and holds small parts still." },
+    { id: "pegwood", name: "Pegwood, 3 mm, about 24 sticks", price: 7, why: "Cleans out jewel holes without scratching." },
+    { id: "cots", name: "Finger cots, medium, 144 (7966-18)", price: 7.75, why: "Keep skin oil off clean parts. Check the size, and choose nitrile if you have a latex allergy." }
+  ] },
+  { title: "Seeing and sorting", items: [
+    { id: "loupe1", name: "Plastic loupe, 1 in working distance (EL902-1/2)", price: 2.83, why: "About 10×, for checking oil and pivots." },
+    { id: "loupe2", name: "Plastic loupe, 2 in working distance (EL902)", price: 3, why: "For general work. It is labeled 10×, but a 2 in distance usually means about 5×." },
+    { id: "trays", name: "Covered 6-section trays, 2 (CV270)", price: 8.76, why: "Keep parts sorted and free of dust." }
+  ] },
+  { title: "Buy locally", items: [
+    { id: "ipa", name: "99% isopropyl alcohol", why: "Final rinse for metal parts. Weaker alcohol contains water, which can cause rust." },
+    { id: "water", name: "Distilled water", why: "Mixes the cleaner and rinses it off without leaving minerals." },
+    { id: "naphtha", name: "Naphtha, such as Ronsonol lighter fluid", why: "Hand cleaning for the balance and pallet fork." },
+    { id: "jars", name: "Small glass jars with lids", why: "One each for naphtha, water and alcohol." },
+    { id: "strainer", name: "Fine mesh tea strainer", why: "Stops small parts from getting lost in the ultrasonic." },
+    { id: "blower", name: "Rubber bulb blower", why: "Dries parts and clears dust. Don't use canned air: it blows parts away." }
+  ] }
+];
+
+const MAGNIFIERS = [
+  { name: "OptiVISOR with #10 lens plate", power: "3.5× at 4 in", price: "$64.95", pick: "Start here", why: "A headband magnifier, and the closest two-eye match to a normal watchmaking loupe. Fits over glasses and leaves both hands free." },
+  { name: "OptiVISOR with #5 lens plate", power: "2.5× at 8 in", price: "$59.00", why: "Lower power, but more room for tools and a more relaxed posture. Lens plates swap, so you can add one later." },
+  { name: "Stereo microscope, such as the AmScope SE400-Z", power: "10× and 20× at 9 in", price: "$291.99", pick: "Best for oiling", why: "True depth at high power, with plenty of room for your hands. Use the 10× eyepieces for oiling, pivots and hairsprings." }
+];
+
+const BUY_LATER = [
+  ["Moebius 9415", "$45.95", "Proper grease for the pallet stones. Buy this first, before moving on to an NH35. Until then, a trace of 9010 is a workable compromise on a practice ST36."],
+  ["Moebius 8200", "$29.95", "Mainspring grease. Only needed once you open the barrel."],
+  ["Timegrapher (Weishi 1000)", "about $110–180", "Worth it once you regulate often. Start with a phone app, and treat its amplitude reading as approximate."],
+  ["Braking grease, such as Moebius 8217", "$44.95–64.95", "For the barrel wall of automatics such as the NH35 and Miyota 90 series. Not used on the hand-wound ST36."]
 ];

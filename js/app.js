@@ -60,7 +60,7 @@
 
   /* ================= State ================= */
   const KEY = "st3620-guide-v1";
-  const freshState = () => ({ done: {}, checks: {}, notes: {}, theme: "dark", big: false });
+  const freshState = () => ({ done: {}, checks: {}, notes: {}, kit: {}, theme: "dark", big: false });
   let state;
   try { state = Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch (e) { state = freshState(); }
@@ -288,6 +288,7 @@
       </div>
       <div><div class="nav-group-title">Service steps</div>${phases}</div>
       <div><div class="nav-group-title">Reference</div>
+        ${link("supplies", "toolbox", "Tools & supplies")}
         ${link("terms", "terms", "Watch terms")}
         ${link("parts", "parts", "Parts glossary")}
         ${link("lube", "drop", "Lubrication chart")}
@@ -499,6 +500,63 @@
       <tbody>${LUBE.map((r) => `<tr><td style="color:var(--text)">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></section>
     <div class="callout info"><b>About products</b>These are common choices, listed as a guide. Any equivalent watch-grade lubricant works. Never use household oils: they gum up and spread.</div>
   </div>`;
+
+  const money = (n) => "$" + n.toFixed(2);
+  views.supplies = () => {
+    const kitCard = (g) => {
+      const sum = g.items.reduce((a, x) => a + (x.price || 0), 0);
+      return `<section class="card">
+        <div class="card-head"><h3>${esc(g.title)}</h3>${sum ? `<span class="card-sub">${money(sum)}</span>` : ""}</div>
+        <ul class="checklist">${g.items.map((x) => `<li><div class="check-item kit-item ${state.kit[x.id] ? "checked" : ""}" role="checkbox" tabindex="0" aria-checked="${!!state.kit[x.id]}" data-kit="${x.id}">
+          <span class="check-box">${icon("check")}</span>
+          <span class="kit-body"><span class="kit-name">${esc(x.name)}</span><span class="kit-why">${esc(x.why)}</span></span>
+          ${x.price ? `<span class="kit-price">${money(x.price)}</span>` : ""}</div></li>`).join("")}</ul></section>`;
+    };
+    const total = KIT.flatMap((g) => g.items).reduce((a, x) => a + (x.price || 0), 0);
+    return `<div class="page">
+      <header class="page-head">
+        <div class="eyebrow">${icon("toolbox")} Reference</div>
+        <h1>Tools &amp; supplies</h1>
+        <p class="lede">A lean kit for cleaning and oiling your first movement. It assumes you already have screwdrivers, tweezers, a movement holder and an ultrasonic cleaner.</p>
+      </header>
+      <section class="section">
+        <div class="section-head"><h2>Starter kit</h2><p id="kitCount"></p></div>
+        <div class="grid grid-2">${KIT.map(kitCard).join("")}</div>
+        <p class="card-sub">Priced items come to <b>${money(total)}</b> at Jules Borel, before shipping and tax. Prices on this page were checked in December 2026.</p>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>Magnification for both eyes</h2></div>
+        <p class="kit-note">A loupe covers one eye, so you lose most of your depth perception. These options use both eyes. Working distance is the gap between the lens and the watch, which is where your tools have to fit.</p>
+        <div class="grid grid-3">${MAGNIFIERS.map((m) => `<section class="card"><div class="card-head"><h3>${esc(m.name)}</h3></div>
+          <div class="head-meta">${m.pick ? `<span class="status doing">${esc(m.pick)}</span>` : ""}<span class="status todo">${esc(m.power)}</span><span class="status todo">${esc(m.price)}</span></div>
+          <p class="kit-note">${esc(m.why)}</p></section>`).join("")}</div>
+        <div class="callout info"><b>Before spending more</b>Digital microscopes with a single camera and screen show a flat picture, so they don't bring depth back. Look for “stereo” with two eyepieces.</div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>What can wait</h2></div>
+        <section class="card table-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Price</th><th>When you need it</th></tr></thead>
+          <tbody>${BUY_LATER.map((r) => `<tr><td style="color:var(--text)">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></section>
+      </section>
+      <div class="callout warn"><b>Fire safety</b><span>Naphtha and alcohol are flammable. Never put either one in the ultrasonic. See <a href="#step/c1">Clean the parts</a> for the full process.</span></div>
+    </div>`;
+  };
+
+  function wireSupplies() {
+    const all = KIT.flatMap((g) => g.items);
+    const count = () => { $("#kitCount").textContent = `${all.filter((x) => state.kit[x.id]).length} of ${all.length} ticked off`; };
+    const toggle = (el) => {
+      const id = el.dataset.kit;
+      if (state.kit[id]) delete state.kit[id]; else state.kit[id] = true;
+      el.classList.toggle("checked", !!state.kit[id]);
+      el.setAttribute("aria-checked", !!state.kit[id]);
+      save(); count();
+    };
+    $$("[data-kit]").forEach((el) => {
+      el.addEventListener("click", (e) => { if (!e.target.closest(".term-i")) toggle(el); });
+      el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === " " || e.key === "Enter")) { e.preventDefault(); toggle(el); } });
+    });
+    count();
+  }
 
   views.specs = () => `<div class="page">
     <header class="page-head">
@@ -735,6 +793,7 @@
     markTerms(main, { skip: view === "terms" ? TERMS.map((t) => t.id) : [] });
     window.scrollTo(0, 0);
     if (view === "step") wireStep(arg);
+    if (view === "supplies") wireSupplies();
     if (view === "parts" || view === "terms") {
       $("#search").addEventListener("input", (e) => {
         const q = e.target.value.trim().toLowerCase();
@@ -870,11 +929,11 @@
     closeSettings();
     const ok = await confirmDialog({
       title: "Reset all progress?",
-      message: "This clears every completed step, checklist tick, note and photo you've added. Your theme and text size are kept. This can't be undone.",
+      message: "This clears every completed step, checklist tick, note and photo you've added. Your theme, text size and supplies list are kept. This can't be undone.",
       confirmLabel: "Reset everything"
     });
     if (!ok) return;
-    state = Object.assign(freshState(), { theme: state.theme, big: state.big });
+    state = Object.assign(freshState(), { kit: state.kit, theme: state.theme, big: state.big });
     save(); await DB.clear(); refreshChrome(); route(); toast("Progress reset");
   };
 
