@@ -409,7 +409,6 @@ function buildGeneric(nh) {
   const terms = TERMS.filter((t) => !["eta6498", "ligne"].includes(t.id)).map((t) => Object.assign({}, t, change[t.id]))
     .concat(nh.TERMS.filter((t) => extra.includes(t.id)).map((t) => Object.assign({}, t, parts[t.part] ? null : { part: undefined }, t.id === "quickset" ? { def: "A way to change the date from the crown without turning the hands through 24 hours. Avoid using it late in the evening or overnight, when the date wheels are engaged." } : null)))
     .concat([
-      { id: "donor", label: "Donor movement", match: "donors?( movements?)?", core: true, def: "A second movement of the same type, bought to supply parts. It's often cheaper than ordering parts one by one." },
       { id: "magnetized", label: "Magnetized", match: "magneti[sz]ed", core: true, def: "When steel parts, mainly the hairspring, hold a magnetic charge. The coils pull together and the watch usually runs fast. A demagnetizer fixes it in seconds." }
     ]);
 

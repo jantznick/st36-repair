@@ -13,7 +13,7 @@ An offline, step-by-step guide to taking apart, cleaning, oiling and rebuilding 
 | Gold skeleton "2004" | The general method, plus seller figures and photos. No manual was found. |
 | Any mechanical watch | The general method. Use it for broken or unknown watches. |
 
-Every guide shares the Fault finding, Parts & manuals and Tools & supplies pages.
+Every guide shares the Fault finding, Using a parts diagram, Parts & manuals and Tools & supplies pages. **Case, dial, hands & band** covers everything outside the movement: what each part is, what to measure and where to buy it.
 
 Your progress, notes and photos are saved in your browser, separately for each watch. They aren't part of this repo, and clearing your browser's site data deletes them.
 
@@ -30,7 +30,8 @@ Your progress, notes and photos are saved in your browser, separately for each w
 | `js/data.js` | ST3620 content, plus the terms and supplies every watch shares |
 | `js/nh35-36.js`, `js/skeleton-2004.js` | Content for those watches |
 | `js/generic.js` | The general guide, and the shared diagrams |
-| `js/faults.js`, `js/manuals.js` | The Fault finding and Parts & manuals pages |
+| `js/faults.js`, `js/manuals.js`, `js/diagram-guide.js` | The Fault finding, Parts & manuals and Using a parts diagram pages |
+| `js/whole-watch.js` | The case, dial, hands and band page |
 | `js/movements.js` | The list of watches in the menu |
 | `js/app.js` | How the pages work. You don't need to change it to add a watch. |
 | `imgs/` | Photos and diagrams |

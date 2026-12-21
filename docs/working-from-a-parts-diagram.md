@@ -4,6 +4,10 @@ Many movements have no tutorial. Often all you can find is an exploded drawing (
 
 The drawing tells you **what is there and how it stacks**. It usually doesn't tell you what is under tension, what is fragile or which screws are reversed. This page fills those gaps.
 
+This guide is also in the app, under **Using a parts diagram**. The app's text is in `js/diagram-guide.js`, so update both if you change something.
+
+![An example exploded drawing](../imgs/gen-exploded.svg)
+
 ## 1. Read the drawing
 
 - **Parts float along a line.** Parts on the same line share one position. The part drawn furthest from the main plate usually comes off first.
